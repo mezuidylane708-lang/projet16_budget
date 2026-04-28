@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Budget Global{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 style="font-weight:700;">Budget Global</h2>
+    <p style="color:#64748b;">Mois {{ mois }}/{{ annee }}</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <!-- Sélecteur mois/année -->
+    <form method="get" class="d-flex gap-2">
+      <select name="mois" class="form-select form-select-sm"
+              style="width:120px;" onchange="this.form.submit()">
+        <option value="1"  {% if mois == 1  %}selected{% endif %}>Janvier</option>
+        <option value="2"  {% if mois == 2  %}selected{% endif %}>Février</option>
+        <option value="3"  {% if mois == 3  %}selected{% endif %}>Mars</option>
+        <option value="4"  {% if mois == 4  %}selected{% endif %}>Avril</option>
+        <option value="5"  {% if mois == 5  %}selected{% endif %}>Mai</option>
+        <option value="6"  {% if mois == 6  %}selected{% endif %}>Juin</option>
+        <option value="7"  {% if mois == 7  %}selected{% endif %}>Juillet</option>
+        <option value="8"  {% if mois == 8  %}selected{% endif %}>Août</option>
+        <option value="9"  {% if mois == 9  %}selected{% endif %}>Septembre</option>
+        <option value="10" {% if mois == 10 %}selected{% endif %}>Octobre</option>
+        <option value="11" {% if mois == 11 %}selected{% endif %}>Novembre</option>
+        <option value="12" {% if mois == 12 %}selected{% endif %}>Décembre</option>
+      </select>
+      <input type="number" name="annee" value="{{ annee }}"
+             class="form-control form-control-sm"
+             style="width:85px;" onchange="this.form.submit()">
+    </form>
+    <a href="{% url 'definir_budget' %}" class="btn btn-primary btn-sm">
+      {% if budget %}Modifier{% else %}+ Définir{% endif %}
+    </a>
+  </div>
+</div>
+
+{% if budget %}
+<!-- Budget défini -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 text-center">
+      <div style="color:#64748b;font-size:.8rem;">Budget alloué</div>
+      <div style="font-size:2rem;font-weight:700;color:#3b82f6;">
+        {{ budget.montant_global|floatformat:0 }}
+      </div>
+      <div style="color:#64748b;font-size:.75rem;">FCFA</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 text-center">
+      <div style="color:#64748b;font-size:.8rem;">Dépensé</div>
+      <div style="font-size:2rem;font-weight:700;color:#ef4444;">
+        {{ budget.montant_consomme|floatformat:0 }}
+      </div>
+      <div style="color:#64748b;font-size:.75rem;">FCFA</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 text-center">
+      <div style="color:#64748b;font-size:.8rem;">Restant</div>
+      <div style="font-size:2rem;font-weight:700;
+           color:{% if budget.montant_restant >= 0 %}#10b981
+                 {% else %}#ef4444{% endif %};">
+        {{ budget.montant_restant|floatformat:0 }}
+      </div>
+      <div style="color:#64748b;font-size:.75rem;">FCFA</div>
+    </div>
+  </div>
+</div>
+
+<!-- Barre de progression -->
+<div class="card border-0 shadow-sm p-4 mb-4">
+  <div class="d-flex justify-content-between mb-2">
+    <span style="font-weight:600;">Consommation du budget</span>
+    <span style="font-weight:700;color:
+          {% if budget.statut == 'success' %}#10b981
+          {% elif budget.statut == 'warning' %}#f59e0b
+          {% else %}#ef4444{% endif %};">
+      {{ budget.pourcentage_consomme }}%
+    </span>
+  </div>
+  <div class="progress mb-3" style="height:20px;border-radius:10px;">
+    <div class="progress-bar bg-{{ budget.statut }}"
+         style="width:{{ budget.pourcentage_consomme }}%;
+                border-radius:10px;font-size:.85rem;">
+      {{ budget.pourcentage_consomme }}%
+    </div>
+  </div>
+  <div class="text-center">
+    {% if budget.statut == 'success' %}
+      <span style="color:#10b981;font-weight:600;">
+        ✅ Budget sous contrôle
+      </span>
+    {% elif budget.statut == 'warning' %}
+      <span style="color:#f59e0b;font-weight:600;">
+        ⚠️ Attention — Budget bientôt épuisé
+      </span>
+    {% else %}
+      <span style="color:#ef4444;font-weight:600;">
+        ❌ Budget dépassé !
+      </span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="d-flex gap-2">
+  <a href="{% url 'modifier_budget' budget.pk %}"
+     class="btn btn-outline-primary">
+    <i class="bi bi-pencil me-1"></i>Modifier le budget
+  </a>
+  <a href="{% url 'supprimer_budget' budget.pk %}"
+     class="btn btn-outline-danger">
+    <i class="bi bi-trash me-1"></i>Supprimer
+  </a>
+  <a href="{% url 'liste_depenses' %}"
+     class="btn btn-outline-secondary">
+    <i class="bi bi-list me-1"></i>Voir les dépenses
+  </a>
+</div>
+
+{% else %}
+<!-- Pas de budget -->
+<div class="card border-0 shadow-sm text-center py-5"
+     style="color:#94a3b8;">
+  <i class="bi bi-wallet2"
+     style="font-size:3rem;display:block;margin-bottom:1rem;opacity:.4;"></i>
+  <div style="font-weight:700;font-size:1.1rem;">
+    Aucun budget défini pour ce mois
+  </div>
+  <small>
+    Définissez un budget global pour suivre vos dépenses.
+  </small>
+  <br>
+  <a href="{% url 'definir_budget' %}"
+     class="btn btn-primary btn-sm mt-3">
+    + Définir un budget
+  </a>
+</div>
+{% endif %}
+{% endblock %}

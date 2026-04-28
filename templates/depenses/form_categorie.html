@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 style="font-weight:700;">{{ titre }}</h2>
+  <a href="{% url 'liste_categories' %}" class="btn btn-outline-secondary">
+    ← Retour
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm p-4">
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Nom de la catégorie</label>
+          {{ form.nom }}
+          {% if form.nom.errors %}
+            <div style="color:#ef4444; font-size:.78rem;">
+              {{ form.nom.errors }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Couleur</label>
+          {{ form.couleur }}
+          {% if form.couleur.errors %}
+            <div style="color:#ef4444; font-size:.78rem;">
+              {{ form.couleur.errors }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">Icône</label>
+          {{ form.icone }}
+          {% if form.icone.errors %}
+            <div style="color:#ef4444; font-size:.78rem;">
+              {{ form.icone.errors }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="bi bi-check-lg me-1"></i>{{ action }}
+          </button>
+          <a href="{% url 'liste_categories' %}"
+             class="btn btn-outline-secondary">
+            Annuler
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 style="font-weight:700;">Tableau de bord</h2>
+    <p style="color:#64748b;">Aperçu de vos finances</p>
+  </div>
+  <a href="{% url 'ajouter_depense' %}" class="btn btn-primary">
+    + Nouvelle dépense
+  </a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div style="color:#64748b;font-size:.8rem;">Total ce mois</div>
+      <div style="font-size:1.5rem;font-weight:700;color:#ef4444;">
+        {{ total_mois|floatformat:0 }} FCFA
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div style="color:#64748b;font-size:.8rem;">Transactions</div>
+      <div style="font-size:1.5rem;font-weight:700;color:#3b82f6;">
+        {{ nb_depenses }}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div style="color:#64748b;font-size:.8rem;">Budget global</div>
+      <div style="font-size:1.5rem;font-weight:700;color:#10b981;">
+        {% if budget %}
+          {{ budget.montant_global|floatformat:0 }} FCFA
+        {% else %}
+          Non défini
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card border-0 shadow-sm p-3">
+      <div style="color:#64748b;font-size:.8rem;">Catégories</div>
+      <div style="font-size:1.5rem;font-weight:700;color:#f59e0b;">
+        {{ nb_categories }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Budget global progress -->
+{% if budget %}
+<div class="card border-0 shadow-sm p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 style="font-weight:700;margin:0;">
+      <i class="bi bi-wallet2 me-2" style="color:#10b981;"></i>
+      Budget global du mois
+    </h6>
+    <a href="{% url 'budget_global' %}"
+       style="font-size:.85rem;color:#3b82f6;">
+      Gérer →
+    </a>
+  </div>
+  <div class="d-flex justify-content-between mb-2">
+    <span style="font-size:.85rem;color:#64748b;">
+      Dépensé : <strong style="color:#ef4444;">
+      {{ budget.montant_consomme|floatformat:0 }} FCFA</strong>
+    </span>
+    <span style="font-size:.85rem;color:#64748b;">
+      Budget : <strong>
+      {{ budget.montant_global|floatformat:0 }} FCFA</strong>
+    </span>
+  </div>
+  <div class="progress mb-2" style="height:12px;">
+    <div class="progress-bar bg-{{ budget.statut }}"
+         style="width:{{ budget.pourcentage_consomme }}%">
+    </div>
+  </div>
+  <div class="d-flex justify-content-between">
+    <span style="font-size:.78rem;color:#64748b;">
+      {{ budget.pourcentage_consomme }}% utilisé
+    </span>
+    {% if budget.montant_restant >= 0 %}
+      <span style="font-size:.78rem;color:#10b981;">
+        {{ budget.montant_restant|floatformat:0 }} FCFA restants
+      </span>
+    {% else %}
+      <span style="font-size:.78rem;color:#ef4444;">
+        Budget dépassé !
+      </span>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-3 mb-4 text-center"
+     style="color:#94a3b8;">
+  <i class="bi bi-wallet2"
+     style="font-size:2rem;display:block;margin-bottom:.5rem;"></i>
+  Aucun budget défini pour ce mois.
+  <a href="{% url 'definir_budget' %}"
+     class="btn btn-primary btn-sm mt-2 d-block">
+    + Définir un budget
+  </a>
+</div>
+{% endif %}
+
+<!-- Graphique + Dernières dépenses -->
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold mb-3">Dépenses par catégorie</h6>
+      <canvas id="chartCategories" height="250"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card border-0 shadow-sm p-3">
+      <div class="d-flex justify-content-between mb-3">
+        <h6 class="fw-bold mb-0">Dernières dépenses</h6>
+        <a href="{% url 'ajouter_depense' %}"
+           style="font-size:.85rem;color:#3b82f6;">
+          + Ajouter
+        </a>
+      </div>
+      {% if dernieres_depenses %}
+      <table class="table table-hover">
+        <thead>
+          <tr style="font-size:.78rem;color:#64748b;">
+            <th>Description</th>
+            <th>Catégorie</th>
+            <th>Date</th>
+            <th class="text-end">Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in dernieres_depenses %}
+          <tr>
+            <td>{{ d.description|truncatechars:20 }}</td>
+            <td>
+              <span class="badge"
+                    style="background:{{ d.categorie.couleur }}22;
+                           color:{{ d.categorie.couleur }};">
+                {{ d.categorie.nom }}
+              </span>
+            </td>
+            <td style="color:#64748b;font-size:.85rem;">
+              {{ d.date|date:"d/m" }}
+            </td>
+            <td class="text-end fw-bold">
+              {{ d.montant|floatformat:0 }} F
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="text-center">
+        <a href="{% url 'liste_depenses' %}"
+           style="font-size:.8rem;color:#64748b;">
+          Voir toutes les dépenses →
+        </a>
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:2rem;color:#94a3b8;">
+        Aucune dépense enregistrée.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const labels = {{ labels_cat|safe }};
+const data   = {{ data_cat|safe }};
+const colors = {{ colors_cat|safe }};
+
+if (labels.length > 0) {
+  new Chart(document.getElementById('chartCategories'), {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom' } },
+      cutout: '60%',
+    }
+  });
+} else {
+  document.getElementById('chartCategories').parentElement.innerHTML +=
+    '<p style="text-align:center;color:#94a3b8;">Aucune donnée</p>';
+}
+</script>
+{% endblock %}

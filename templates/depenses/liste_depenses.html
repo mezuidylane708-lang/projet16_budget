@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Dépenses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 style="font-weight:700;">Mes Dépenses</h2>
+    <p style="color:#64748b;">
+      Total : <strong style="color:#ef4444;">
+      {{ total|floatformat:0 }} FCFA</strong>
+    </p>
+  </div>
+  <a href="{% url 'ajouter_depense' %}" class="btn btn-primary">
+    + Nouvelle dépense
+  </a>
+</div>
+
+<!-- Barre de recherche -->
+<div class="card border-0 shadow-sm p-3 mb-4">
+  <form method="get" class="d-flex gap-2">
+    <input type="text" name="recherche" value="{{ recherche }}"
+           class="form-control" placeholder="Rechercher une dépense...">
+    <button type="submit" class="btn btn-primary px-4">
+      <i class="bi bi-search"></i>
+    </button>
+    {% if recherche %}
+    <a href="{% url 'liste_depenses' %}" class="btn btn-outline-secondary">
+      Effacer
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Tableau -->
+<div class="card border-0 shadow-sm">
+  {% if depenses %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead style="background:#f8fafc;">
+        <tr style="font-size:.8rem; color:#64748b;">
+          <th class="p-3">Date</th>
+          <th class="p-3">Description</th>
+          <th class="p-3">Catégorie</th>
+          <th class="p-3 text-end">Montant</th>
+          <th class="p-3 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in depenses %}
+        <tr>
+          <td class="p-3" style="color:#64748b; font-size:.85rem;">
+            {{ d.date|date:"d/m/Y" }}
+          </td>
+          <td class="p-3" style="font-weight:500;">
+            {{ d.description }}
+          </td>
+          <td class="p-3">
+            <span class="badge"
+                  style="background:{{ d.categorie.couleur }}22;
+                         color:{{ d.categorie.couleur }};
+                         padding:.4rem .75rem;">
+              {{ d.categorie.nom }}
+            </span>
+          </td>
+          <td class="p-3 text-end" style="font-weight:700;">
+            {{ d.montant|floatformat:0 }} FCFA
+          </td>
+          <td class="p-3 text-center">
+            <a href="{% url 'modifier_depense' d.pk %}"
+               class="btn btn-sm btn-outline-primary me-1">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'supprimer_depense' d.pk %}"
+               class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if depenses.has_other_pages %}
+  <div class="d-flex justify-content-center gap-2 p-3">
+    {% if depenses.has_previous %}
+    <a href="?page={{ depenses.previous_page_number }}"
+       class="btn btn-outline-secondary btn-sm">← Précédent</a>
+    {% endif %}
+    <span class="btn btn-sm disabled">
+      Page {{ depenses.number }} / {{ depenses.paginator.num_pages }}
+    </span>
+    {% if depenses.has_next %}
+    <a href="?page={{ depenses.next_page_number }}"
+       class="btn btn-outline-secondary btn-sm">Suivant →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5" style="color:#94a3b8;">
+    <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:1rem;"></i>
+    <div style="font-weight:700;">Aucune dépense trouvée</div>
+    <small>Commencez par ajouter une dépense.</small>
+    <br>
+    <a href="{% url 'ajouter_depense' %}" class="btn btn-primary btn-sm mt-3">
+      + Ajouter une dépense
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
